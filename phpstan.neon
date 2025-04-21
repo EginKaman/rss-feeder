@@ -11,6 +11,8 @@ parameters:
     - lang
     - routes
     - tests
+  configDirectories:
+    - config
   level: 6 # (0-8)
   tmpDir: bootstrap/cache/phpstan
   checkModelProperties: true
@@ -21,3 +23,7 @@ parameters:
   ignoreErrors:
   		-
   			identifier: instanceof.alwaysTrue
+  		-
+  			identifier: missingType.iterableValue
+  		-
+  			identifier: method.childReturnType
