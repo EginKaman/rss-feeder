@@ -1,11 +1,7 @@
 {
     "exclude": [
         "public",
-        "bootstrap",
-        "server.php"
-    ],
-    "notPath": [
-        "server.php"
+        "bootstrap"
     ],
     "preset": "laravel",
     "rules": {
