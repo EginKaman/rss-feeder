@@ -5,7 +5,6 @@ services:
             dockerfile: Dockerfile
             args:
                 WWWGROUP: '${WWWGROUP}'
-        image: sail-8.4/app
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         ports:
@@ -24,8 +23,8 @@ services:
         depends_on:
             - pgsql
             - redis
-            - mongodb
             - mailpit
+            - mongodb
     pgsql:
         image: 'postgres:17'
         ports:
@@ -52,7 +51,7 @@ services:
             retries: 3
             timeout: 5s
     redis:
-        image: 'redis:alpine'
+        image: 'redis:7.4-alpine'
         ports:
             - '${FORWARD_REDIS_PORT:-6379}:6379'
         volumes:
@@ -66,13 +65,22 @@ services:
                 - ping
             retries: 3
             timeout: 5s
+    mailpit:
+        image: 'axllent/mailpit:latest'
+        ports:
+            - '${FORWARD_MAILPIT_PORT:-1025}:1025'
+            - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
+        networks:
+            - sail
     mongodb:
-        image: 'mongodb/mongodb-atlas-local:latest'
+        image: 'mongodb/mongodb-atlas-local:8.0.0'
         environment:
             - 'MONGODB_INITDB_ROOT_USERNAME=${MONGODB_USERNAME:-}'
             - 'MONGODB_INITDB_ROOT_PASSWORD=${MONGODB_PASSWORD:-}'
+            - 'MONGODB_INITDB_DATABASE=${MONGODB_DATABASE:-}'
         volumes:
-            - 'sail-mongodb:/data/db'
+#            - 'sail-mongodb-config:/data/configdb'
+            - 'sail-mongodb:/data'
         ports:
             - '${FORWARD_MONGODB_PORT:-27017}:27017'
         networks:
@@ -85,13 +93,6 @@ services:
                 - '--eval=db.runCommand({ping:1})'
             retries: 3
             timeout: 5s
-    mailpit:
-        image: 'axllent/mailpit:latest'
-        ports:
-            - '${FORWARD_MAILPIT_PORT:-1025}:1025'
-            - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
-        networks:
-            - sail
 networks:
     sail:
         driver: bridge
