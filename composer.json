@@ -10,6 +10,9 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "chrome-php/chrome": "^1.13",
         "laravel/fortify": "^1.25",
         "laravel/framework": "^12.0",
         "laravel/horizon": "^5.31",
@@ -17,9 +20,11 @@
         "laravel/socialite": "^5.19",
         "laravel/tinker": "^2.10.1",
         "mongodb/laravel-mongodb": "^5.3",
-        "socialiteproviders/discord": "^4.2"
+        "socialiteproviders/discord": "^4.2",
+        "spatie/laravel-data": "^4.15"
     },
     "require-dev": {
+        "driftingly/rector-laravel": "^2.0",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.3",
         "laravel/envoy": "^2.10",
