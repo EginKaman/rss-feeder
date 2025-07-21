@@ -4,6 +4,8 @@
         "bootstrap"
     ],
     "preset": "laravel",
+    "cache-file": ".pint.result.cache",
+    "parallel": true,
     "rules": {
         "array_indentation": true,
         "array_push": true,
