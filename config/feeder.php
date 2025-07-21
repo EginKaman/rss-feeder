@@ -10,8 +10,8 @@ return [
     'client'  => HeadlessChromeClient::class,
     'clients' => [
         HeadlessChromeClient::class => [
-            'headless'     => true,
-            'noSandbox'    => true,
+            'headless'     => false,
+            'noSandbox'    => false,
             'enableImages' => true,
             'windowSize'   => [1920, 1080],
             'userDataDir'  => storage_path('app/private/chrome'),

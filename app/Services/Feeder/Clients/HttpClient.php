@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Feeder\Clients;
 
 use App\Services\Feeder\Contracts\Client as ClientContract;
+use App\Services\Feeder\Contracts\Config;
 use GuzzleHttp\Cookie\CookieJar;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\ConnectionException;
@@ -19,7 +20,7 @@ class HttpClient implements ClientContract
     public Response|PromiseInterface $response;
     protected Factory|PendingRequest $client;
 
-    public function __construct()
+    public function __construct(protected Config $config)
     {
         $this->client = Http::withHeaders(config('feeder.headers', []))
             ->withOptions([

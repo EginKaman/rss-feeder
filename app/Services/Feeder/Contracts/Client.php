@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services\Feeder\Contracts;
 
+use App\Services\Feeder\Exceptions\ClientCreateException;
 use App\Services\Feeder\Exceptions\ClientParameterException;
 use App\Services\Feeder\Exceptions\ResponseException;
 use App\Services\Feeder\Exceptions\ResponseValueException;
 
 interface Client
 {
-    public function __construct();
+    /**
+     * @throws ClientCreateException
+     */
+    public function __construct(Config $config);
 
     /**
      * @throws ClientParameterException

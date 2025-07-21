@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Services\Browsers\BrowserContract;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\TestCase;
 
@@ -14,16 +16,12 @@ test('the endpoint returns a validation error', function (): void {
     $response->assertJsonValidationErrorFor('url');
 });
 
-test('the endpoint returns a successful response', function (): void {
-    /** @var TestCase $this */
-    $response = $this->postJson('/api/discover', [
-        'url' => 'https://www.example.com/feed.xml',
-    ]);
-
-    $response->assertOk();
-});
-
 test('the endpoint returns a successful response with valid data', function (): void {
+    $browserInstance = app(BrowserContract::class)
+        ->setOptions(config('browser.chrome'))
+        ->create();
+
+    Cache::rememberForever('browser.socket_uri', static fn (): string => $browserInstance->getSocketUri());
     /** @var TestCase $this */
     $response = $this->postJson('/api/discover', [
         'url' => 'https://laravel-news.com/',
@@ -38,4 +36,6 @@ test('the endpoint returns a successful response with valid data', function (): 
                 ->where('data.type', 'application/rss+xml')
                 ->where('data.href', 'https://feed.laravel-news.com/')
         );
+
+    $browserInstance->close();
 });

@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace App\Services\Feeder\Clients;
 
 use App\Services\Feeder\Contracts\Client as ClientContract;
+use App\Services\Feeder\Contracts\Config;
+use App\Services\Feeder\Data\HeadlessChromeClientConfig;
 use App\Services\Feeder\Data\NetworkResponse;
+use App\Services\Feeder\Exceptions\ClientCreateException;
+use App\Services\Feeder\Exceptions\ClientParameterException;
 use App\Services\Feeder\Exceptions\ResponseException;
 use App\Services\Feeder\Exceptions\ResponseValueException;
-use HeadlessChromium\Browser\ProcessAwareBrowser;
+use HeadlessChromium\Browser;
 use HeadlessChromium\BrowserFactory;
+use HeadlessChromium\Communication\Session;
 use HeadlessChromium\Cookies\CookiesCollection;
+use HeadlessChromium\Exception\BrowserConnectionFailed;
 use HeadlessChromium\Exception\CommunicationException;
 use HeadlessChromium\Exception\EvaluationFailed;
 use HeadlessChromium\Exception\JavascriptException;
@@ -21,25 +27,43 @@ use HeadlessChromium\Page;
 
 class HeadlessChromeClient implements ClientContract
 {
-    protected BrowserFactory $browserFactory;
-    protected ProcessAwareBrowser $browser;
-
     protected Page $page;
     protected array $networkResponses;
+    protected Session $session;
+    protected Browser $browser;
 
-    public function __construct()
+    /**
+     * @param HeadlessChromeClientConfig $config
+     * @throws ClientCreateException
+     */
+    public function __construct(protected readonly Config $config)
     {
-        $this->browserFactory = new BrowserFactory('google-chrome');
-        $this->browserFactory->setOptions(config('feeder.clients')[__CLASS__]);
+        try {
+            $this->browser = BrowserFactory::connectToBrowser($this->config->webSocketUri);
+
+            $this->init();
+        } catch (BrowserConnectionFailed|CommunicationException|NoResponseAvailable|OperationTimedOut $e) {
+            throw new ClientCreateException($e->getMessage(), $e->getCode(), $e);
+        }
+    }
+
+    /**
+     * @throws CommunicationException
+     */
+    public function __destruct()
+    {
+        $this->page->close();
     }
 
     public function setReferer(string $referer): self
     {
-        $this->browserFactory->addOptions([
-            'headers' => [
+        try {
+            $this->page->setExtraHTTPHeaders([
                 'Referer' => $referer,
-            ],
-        ]);
+            ]);
+        } catch (CommunicationException $e) {
+            throw new ClientParameterException($e->getMessage(), $e->getCode(), $e);
+        }
 
         return $this;
     }
@@ -55,10 +79,6 @@ class HeadlessChromeClient implements ClientContract
 
     public function withProxy(): self
     {
-        $this->browserFactory->addOptions([
-            'proxy' => config('feeder.proxy'),
-        ]);
-
         return $this;
     }
 
@@ -118,8 +138,6 @@ class HeadlessChromeClient implements ClientContract
      */
     protected function init(): void
     {
-        $this->browser = $this->browserFactory->createBrowser();
-
         $this->page = $this->browser->createPage();
 
         $this->page->getSession()->on(
