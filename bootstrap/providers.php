@@ -6,4 +6,5 @@ return [
     App\Providers\AppServiceProvider::class,
     App\Providers\FortifyServiceProvider::class,
     App\Providers\FeederServiceProvider::class,
+    App\Providers\BrowserServiceProvider::class,
 ];
